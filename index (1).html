@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Inkwell — Teacher's Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF6EC;
+  --paper-line:#E4DCC8;
+  --ink:#1F2A3C;
+  --ink-soft:#54607A;
+  --red:#C2452E;
+  --red-deep:#9C3520;
+  --sage:#6E8F73;
+  --mustard:#D6A23D;
+  --card:#FFFFFF;
+  --shadow: 0 1px 2px rgba(31,42,60,0.06), 0 8px 24px -8px rgba(31,42,60,0.10);
+  --radius: 14px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper);
+  background-image:
+    linear-gradient(var(--paper-line) 1px, transparent 1px);
+  background-size: 100% 2.1em;
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+}
+.app{display:flex; min-height:100vh;}
+
+/* SIDEBAR — notebook tab index */
+.sidebar{
+  width:230px; flex-shrink:0;
+  background:var(--ink);
+  background-image: radial-gradient(circle at 30% 0%, #2A3850 0%, #1F2A3C 70%);
+  padding:28px 0 20px;
+  display:flex; flex-direction:column;
+  position:sticky; top:0; height:100vh;
+}
+.brand{
+  padding:0 22px 22px;
+  font-family:'Fraunces',serif;
+  font-weight:600; font-style:italic;
+  font-size:1.5rem;
+  color:#FAF6EC;
+  letter-spacing:0.2px;
+  border-bottom:1px solid rgba(255,255,255,0.12);
+  margin-bottom:10px;
+}
+.brand span{color:var(--mustard); font-style:normal;}
+nav{display:flex; flex-direction:column; gap:2px; padding:8px 12px; flex:1;}
+.navbtn{
+  display:flex; align-items:center; gap:11px;
+  padding:11px 12px; border-radius:9px;
+  color:#C9D2E0; background:transparent; border:none;
+  font-family:'Inter',sans-serif; font-size:0.92rem; font-weight:500;
+  cursor:pointer; text-align:left; transition:background .15s, color .15s;
+}
+.navbtn:hover{background:rgba(255,255,255,0.06); color:#fff;}
+.navbtn.active{background:var(--red); color:#fff;}
+.navbtn svg{width:15px; height:15px; flex-shrink:0;}
+.sidebar-foot{
+  padding:14px 22px 0; font-size:0.74rem; color:#7E8AA3;
+  border-top:1px solid rgba(255,255,255,0.1); margin-top:10px;
+}
+
+/* MAIN */
+main{flex:1; padding:38px 46px 60px; max-width:980px;}
+.page-head{margin-bottom:28px;}
+.eyebrow{
+  font-family:'JetBrains Mono', monospace; font-size:0.72rem;
+  color:var(--red-deep); text-transform:uppercase; letter-spacing:0.08em;
+  margin:0 0 6px;
+}
+h1{
+  font-family:'Fraunces',serif; font-weight:600; font-size:2.1rem;
+  margin:0 0 6px; line-height:1.15;
+}
+.sub{color:var(--ink-soft); font-size:0.97rem; margin:0; max-width:560px;}
+
+.card{
+  background:var(--card); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:26px 28px; margin-bottom:22px;
+  border:1px solid rgba(31,42,60,0.05);
+}
+.card h2{font-family:'Fraunces',serif; font-size:1.25rem; margin:0 0 14px; font-weight:600;}
+label{display:block; font-size:0.82rem; font-weight:600; color:var(--ink-soft); margin:14px 0 6px;}
+label:first-child{margin-top:0;}
+input[type=text], input[type=number], textarea, select{
+  width:100%; padding:10px 12px; border-radius:8px;
+  border:1.5px solid #E1DCCB; background:#FFFDF8;
+  font-family:'Inter',sans-serif; font-size:0.92rem; color:var(--ink);
+  transition:border-color .15s;
+}
+input:focus, textarea:focus, select:focus{outline:none; border-color:var(--red);}
+textarea{resize:vertical; min-height:80px;}
+.row{display:flex; gap:14px; flex-wrap:wrap;}
+.row > div{flex:1; min-width:160px;}
+
+button.primary{
+  background:var(--red); color:#fff; border:none; border-radius:9px;
+  padding:11px 20px; font-weight:600; font-size:0.92rem; cursor:pointer;
+  font-family:'Inter',sans-serif; margin-top:18px;
+  transition:background .15s, transform .1s;
+  display:inline-flex; align-items:center; gap:8px;
+}
+button.primary:hover{background:var(--red-deep);}
+button.primary:active{transform:scale(0.98);}
+button.primary:disabled{opacity:0.55; cursor:wait;}
+button.ghost{
+  background:transparent; border:1.5px solid #E1DCCB; color:var(--ink);
+  border-radius:9px; padding:9px 16px; font-weight:600; font-size:0.85rem;
+  cursor:pointer; font-family:'Inter',sans-serif;
+}
+button.ghost:hover{border-color:var(--red); color:var(--red-deep);}
+
+.output{
+  margin-top:20px; padding:22px 24px; background:#FFFDF7;
+  border:1.5px dashed #E1DCCB; border-radius:12px;
+  font-size:0.93rem; line-height:1.65; white-space:pre-wrap;
+  font-family:'Inter',sans-serif;
+}
+.output:empty{display:none;}
+.output h1,.output h2,.output h3{font-family:'Fraunces',serif; margin-top:0;}
+.loading{display:flex; align-items:center; gap:10px; color:var(--ink-soft); font-size:0.88rem; margin-top:16px;}
+.spinner{width:15px; height:15px; border:2px solid #E1DCCB; border-top-color:var(--red); border-radius:50%; animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* signature mark — red pen circle/check */
+.mark{position:relative; display:inline-block;}
+.mark svg{position:absolute; top:-6px; left:-8px; width:calc(100% + 16px); height:calc(100% + 14px); pointer-events:none;}
+
+/* roster / list items */
+.roster{display:flex; flex-direction:column; gap:10px;}
+.student-row{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:13px 16px; background:#FFFDF7; border:1px solid #ECE6D6; border-radius:10px;
+  gap:14px; flex-wrap:wrap;
+}
+.student-name{font-weight:600; font-size:0.93rem;}
+.rating-stars{display:flex; gap:3px;}
+.star{font-size:1.15rem; cursor:pointer; color:#D8D2C0; transition:color .1s;}
+.star.filled{color:var(--mustard);}
+.note-input{flex:1; min-width:180px;}
+.note-input input{padding:7px 10px; font-size:0.84rem;}
+.savebtn{background:var(--sage); color:#fff; border:none; border-radius:7px; padding:7px 13px; font-size:0.78rem; font-weight:600; cursor:pointer;}
+.savebtn:hover{opacity:0.88;}
+.saved-tick{color:var(--sage); font-size:0.78rem; font-weight:600; opacity:0; transition:opacity .2s;}
+.saved-tick.show{opacity:1;}
+
+.assign-item, .log-item{
+  display:flex; justify-content:space-between; align-items:flex-start;
+  padding:14px 16px; background:#FFFDF7; border:1px solid #ECE6D6; border-radius:10px; margin-bottom:10px; gap:12px;
+}
+.assign-item .meta{font-size:0.78rem; color:var(--ink-soft); margin-top:3px;}
+.delbtn{background:none; border:none; color:#B4ABA0; cursor:pointer; font-size:0.95rem; padding:2px 6px;}
+.delbtn:hover{color:var(--red);}
+.pill{display:inline-block; font-size:0.7rem; font-weight:700; padding:2px 9px; border-radius:20px; background:#EFEAD9; color:var(--ink-soft); letter-spacing:0.03em;}
+.pill.due{background:#F6E1DA; color:var(--red-deep);}
+
+.empty{color:var(--ink-soft); font-size:0.88rem; padding:18px 0; text-align:center; font-style:italic;}
+.hint{font-size:0.78rem; color:var(--ink-soft); margin-top:6px;}
+.file-upload{
+  border:1.5px dashed #E1DCCB; border-radius:10px; padding:18px; text-align:center;
+  font-size:0.85rem; color:var(--ink-soft); cursor:pointer; transition:border-color .15s;
+}
+.file-upload:hover{border-color:var(--red);}
+.file-upload input{display:none;}
+.tag{display:inline-block; background:#EFEAD9; color:var(--ink-soft); font-size:0.72rem; font-weight:600; padding:3px 9px; border-radius:5px; margin-right:5px;}
+
+/* ── ROLE GATE SCREEN ── */
+#role-gate{
+  position:fixed; inset:0; z-index:999;
+  background:var(--paper);
+  background-image: linear-gradient(var(--paper-line) 1px, transparent 1px);
+  background-size: 100% 2.1em;
+  display:flex; align-items:center; justify-content:center;
+}
+.role-card{
+  background:#fff; border-radius:20px;
+  box-shadow: 0 2px 4px rgba(31,42,60,0.06), 0 20px 60px -10px rgba(31,42,60,0.18);
+  padding:48px 52px; max-width:460px; width:90%; text-align:center;
+  border:1px solid rgba(31,42,60,0.06);
+}
+.role-card .brand-lg{
+  font-family:'Fraunces',serif; font-weight:600; font-style:italic;
+  font-size:2rem; color:var(--ink); margin-bottom:6px;
+}
+.role-card .brand-lg span{color:var(--mustard); font-style:normal;}
+.role-card p{color:var(--ink-soft); font-size:0.95rem; margin:0 0 32px;}
+.role-btns{display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+.role-btn{
+  flex:1; min-width:140px; padding:22px 18px;
+  border:2px solid #E1DCCB; border-radius:14px;
+  background:#FFFDF8; cursor:pointer; transition:border-color .15s, box-shadow .15s, transform .1s;
+  font-family:'Inter',sans-serif; text-align:center;
+}
+.role-btn:hover{border-color:var(--red); box-shadow:0 4px 16px -4px rgba(194,69,46,0.18); transform:translateY(-2px);}
+.role-btn .role-icon{font-size:2.2rem; margin-bottom:10px;}
+.role-btn strong{display:block; font-size:1rem; color:var(--ink); margin-bottom:4px;}
+.role-btn span{font-size:0.78rem; color:var(--ink-soft);}
+/* locked nav items */
+.navbtn.locked{opacity:0.38; cursor:not-allowed; pointer-events:none;}
+.navbtn.locked .lock-icon{margin-left:auto; font-size:0.7rem; opacity:0.7;}
+/* role badge in sidebar */
+.role-badge{
+  margin:0 12px 10px; padding:7px 12px; border-radius:8px;
+  background:rgba(255,255,255,0.07); font-size:0.76rem; color:#C9D2E0;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.role-badge strong{color:#fff;}
+.switch-role{background:none; border:none; color:var(--mustard); font-size:0.72rem;
+  cursor:pointer; font-family:'Inter',sans-serif; font-weight:600; padding:0;}
+.switch-role:hover{text-decoration:underline;}
+
+
+/* ── AUTH SCREENS (signup / login) ── */
+#auth-screen{
+  position:fixed; inset:0; z-index:1000;
+  background:var(--paper);
+  background-image: linear-gradient(var(--paper-line) 1px, transparent 1px);
+  background-size: 100% 2.1em;
+  display:flex; align-items:center; justify-content:center;
+}
+.auth-card{
+  background:#fff; border-radius:20px;
+  box-shadow: 0 2px 4px rgba(31,42,60,0.06), 0 20px 60px -10px rgba(31,42,60,0.18);
+  padding:44px 48px; max-width:420px; width:92%;
+  border:1px solid rgba(31,42,60,0.06);
+}
+.auth-brand{
+  font-family:'Fraunces',serif; font-weight:600; font-style:italic;
+  font-size:1.9rem; color:var(--ink); text-align:center; margin-bottom:4px;
+}
+.auth-brand span{color:var(--mustard); font-style:normal;}
+.auth-tagline{text-align:center; color:var(--ink-soft); font-size:0.88rem; margin:0 0 28px;}
+.auth-tabs{display:flex; gap:0; margin-bottom:28px; border-bottom:2px solid #E1DCCB;}
+.auth-tab{
+  flex:1; padding:10px; background:none; border:none; cursor:pointer;
+  font-family:'Inter',sans-serif; font-size:0.9rem; font-weight:600;
+  color:var(--ink-soft); border-bottom:2px solid transparent; margin-bottom:-2px;
+  transition:color .15s, border-color .15s;
+}
+.auth-tab.active{color:var(--red); border-bottom-color:var(--red);}
+.auth-field{margin-bottom:16px;}
+.auth-field label{display:block; font-size:0.8rem; font-weight:600; color:var(--ink-soft); margin-bottom:6px;}
+.auth-field input{
+  width:100%; padding:11px 13px; border-radius:9px;
+  border:1.5px solid #E1DCCB; background:#FFFDF8;
+  font-family:'Inter',sans-serif; font-size:0.93rem; color:var(--ink);
+  transition:border-color .15s; box-sizing:border-box;
+}
+.auth-field input:focus{outline:none; border-color:var(--red);}
+.auth-submit{
+  width:100%; padding:13px; border-radius:10px; border:none;
+  background:var(--red); color:#fff; font-family:'Inter',sans-serif;
+  font-size:0.95rem; font-weight:700; cursor:pointer; margin-top:6px;
+  transition:background .15s, transform .1s;
+}
+.auth-submit:hover{background:var(--red-deep);}
+.auth-submit:active{transform:scale(0.98);}
+.auth-error{
+  font-size:0.82rem; color:var(--red-deep); background:#FDF0ED;
+  border:1px solid #F6D5CC; border-radius:8px; padding:9px 12px;
+  margin-bottom:14px; display:none;
+}
+.auth-error.show{display:block;}
+.auth-divider{text-align:center; font-size:0.78rem; color:var(--ink-soft); margin:10px 0 0;}
+/* user badge in sidebar */
+.user-badge{
+  padding:14px 22px 12px;
+  border-bottom:1px solid rgba(255,255,255,0.10);
+  margin-bottom:8px;
+}
+.user-badge .user-name{color:#fff; font-weight:600; font-size:0.88rem; margin-bottom:1px;}
+.user-badge .user-meta{color:#7E8AA3; font-size:0.74rem;}
+.signout-btn{
+  background:none; border:none; color:var(--mustard); font-size:0.72rem;
+  cursor:pointer; font-family:'Inter',sans-serif; font-weight:600; padding:0;
+  margin-top:4px; display:block;
+}
+.signout-btn:hover{text-decoration:underline;}
+
+</style>
+<script>
+// PptxGenJS is loaded on-demand the first time the user generates a deck.
+// Loading it here (at parse time) via a <script src> can fail in sandboxed
+// environments; fetching it from the browser at runtime always works.
+window._pptxReady = false;
+window._pptxLoading = null;
+function ensurePptxGenJS(){
+  if(window.PptxGenJS) return Promise.resolve();
+  if(window._pptxLoading) return window._pptxLoading;
+  window._pptxLoading = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    // Try unpkg first, fall back to jsdelivr
+    s.src = "https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js";
+    s.onload = () => resolve();
+    s.onerror = () => {
+      // fallback
+      const s2 = document.createElement("script");
+      s2.src = "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js";
+      s2.onload = () => resolve();
+      s2.onerror = () => reject(new Error("Could not load PptxGenJS. Check your internet connection."));
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s);
+  });
+  return window._pptxLoading;
+}
+</script>
+</head>
+<body>
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-brand">Ink<span>well</span></div>
+    <p class="auth-tagline">Your AI-powered classroom desk</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login">Log in</button>
+      <button class="auth-tab" id="tab-signup">Sign up</button>
+    </div>
+    <div id="auth-error" class="auth-error"></div>
+
+    <!-- LOGIN FORM -->
+    <div id="form-login">
+      <div class="auth-field"><label>Email</label><input type="text" id="li-email" placeholder="you@school.edu" autocomplete="email"></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="li-password" placeholder="Your password" autocomplete="current-password"></div>
+      <button class="auth-submit" id="li-submit">Log in</button>
+      <p class="auth-divider">Don't have an account? <a href="#" id="li-go-signup" style="color:var(--red-deep);font-weight:600;">Sign up</a></p>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="form-signup" style="display:none;">
+      <div class="auth-field"><label>Full name</label><input type="text" id="su-name" placeholder="Your name" autocomplete="name"></div>
+      <div class="auth-field"><label>Email</label><input type="text" id="su-email" placeholder="you@school.edu" autocomplete="email"></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="su-password" placeholder="Choose a password" autocomplete="new-password"></div>
+      <div class="auth-field"><label>Confirm password</label><input type="password" id="su-confirm" placeholder="Repeat password" autocomplete="new-password"></div>
+      <button class="auth-submit" id="su-submit">Create account</button>
+      <p class="auth-divider">Already have an account? <a href="#" id="su-go-login" style="color:var(--red-deep);font-weight:600;">Log in</a></p>
+    </div>
+  </div>
+</div>
+
+<div id="role-gate">
+  <div class="role-card">
+    <div class="brand-lg">Ink<span>well</span></div>
+    <p>Your AI-powered classroom desk.<br>Who are you today?</p>
+    <div class="role-btns">
+      <button class="role-btn" id="role-teacher">
+        <div class="role-icon">🧑‍🏫</div>
+        <strong>Teacher</strong>
+        <span>Create quizzes, notes, decks &amp; more</span>
+      </button>
+      <button class="role-btn" id="role-student">
+        <div class="role-icon">🎒</div>
+        <strong>Student</strong>
+        <span>Take quizzes &amp; submit assignments</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+
+  <div class="sidebar">
+    <div class="brand">Ink<span>well</span></div>
+    <div id="user-badge-area"></div>
+    <nav id="nav"></nav>
+    <div class="sidebar-foot">Everything saves automatically.</div>
+  </div>
+
+  <main id="main"></main>
+</div>
+
+<script>
+const ANTHROPIC_MODEL = "claude-sonnet-4-6";
+
+async function askClaude(prompt, system){
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      model: ANTHROPIC_MODEL,
+      max_tokens: 2000,
+      system: system || undefined,
+      messages: [{role:"user", content: prompt}]
+    })
+  });
+  const data = await res.json();
+  if(data.error) throw new Error(data.error.message || "API error");
+  return (data.content || []).map(b => b.text || "").join("\n");
+}
+
+// files: array of {base64, mediaType} — images or PDFs
+async function askClaudeWithFiles(prompt, files, system){
+  const content = [];
+  files.forEach(f => {
+    if(f.mediaType === "application/pdf"){
+      content.push({type:"document", source:{type:"base64", media_type:f.mediaType, data:f.base64}});
+    } else {
+      content.push({type:"image", source:{type:"base64", media_type:f.mediaType, data:f.base64}});
+    }
+  });
+  content.push({type:"text", text: prompt});
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      model: ANTHROPIC_MODEL,
+      max_tokens: 2500,
+      system: system || undefined,
+      messages: [{role:"user", content}]
+    })
+  });
+  const data = await res.json();
+  if(data.error) throw new Error(data.error.message || "API error");
+  return (data.content || []).map(b => b.text || "").join("\n");
+}
+
+function fileToBase64(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
+// ---------- storage helpers ----------
+async function loadKey(key, fallback){
+  try{
+    const r = await window.storage.get(key);
+    return r ? JSON.parse(r.value) : fallback;
+  }catch(e){ return fallback; }
+}
+async function saveKey(key, value){
+  try{ await window.storage.set(key, JSON.stringify(value)); }catch(e){ console.error(e); }
+}
+
+const DEFAULT_STUDENTS = ["Amara Osei","Liam Fischer","Priya Nair","Noah Castillo","Yuki Tanaka","Sofia Marchetti"];
+
+// ---------- nav config ----------
+const PAGES = [
+  {id:"home", label:"Desk overview", icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M12 12v4M10 14h4"/></svg>`},
+  {id:"quiz", label:"Create a quiz", icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>`},
+  {id:"notes", label:"Create notes", icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L13 14l-4 1 1-4 7.5-7.5z"/></svg>`},
+  {id:"ppt", label:"Create a slide deck", icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`},
+  {id:"grade", label:"Correct exam papers", icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13l2 2 4-4"/></svg>`},
+  {id:"behaviour", label:"Daily behaviour ratings", icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/><path d="M9 13.5l1.5 2.5 1-1 1 1 1.5-2.5"/></svg>`},
+  {id:"assignments", label:"Give assignments", icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>`},
+];
+
+let currentPage = "home";
+let currentRole = null; // "teacher" | "student"
+
+// Pages available to each role
+const TEACHER_PAGES = ["home","quiz","notes","ppt","grade","behaviour","assignments"];
+const STUDENT_PAGES = ["home","quiz","assignments"];
+
+function isPageAllowed(pageId){
+  if(!currentRole) return false;
+  return currentRole === "teacher"
+    ? TEACHER_PAGES.includes(pageId)
+    : STUDENT_PAGES.includes(pageId);
+}
+
+function renderNav(){
+  const nav = document.getElementById("nav");
+  // Role badge
+  const badgeLabel = currentRole === "teacher" ? "🧑‍🏫 Teacher" : "🎒 Student";
+  nav.innerHTML = `<div class="role-badge"><strong>${badgeLabel}</strong><button class="switch-role" id="switch-role-btn">Switch</button></div>`
+    + PAGES.map(p => {
+      const allowed = isPageAllowed(p.id);
+      return `<button class="navbtn ${p.id===currentPage?'active':''} ${allowed?'':'locked'}" data-page="${p.id}">
+        ${p.icon}<span>${p.label}</span>${allowed?'':'<span class="lock-icon">🔒</span>'}
+      </button>`;
+    }).join("");
+  nav.querySelectorAll(".navbtn:not(.locked)").forEach(b => b.addEventListener("click", () => {
+    currentPage = b.dataset.page;
+    renderNav();
+    renderPage();
+  }));
+  document.getElementById("switch-role-btn").addEventListener("click", () => {
+    currentRole = null;
+    currentPage = "home";
+    document.getElementById("role-gate").style.display = "flex";
+  });
+}
+
+function head(eyebrow, title, sub){
+  return `<div class="page-head">
+    <p class="eyebrow">${eyebrow}</p>
+    <h1>${title}</h1>
+    <p class="sub">${sub}</p>
+  </div>`;
+}
+
+function spinnerHTML(msg){ return `<div class="loading"><div class="spinner"></div>${msg}</div>`; }
+
+function mdToHtml(text){
+  // very light markdown rendering
+  let html = text
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/^### (.*$)/gim,'<h3>$1</h3>')
+    .replace(/^## (.*$)/gim,'<h2>$1</h2>')
+    .replace(/^# (.*$)/gim,'<h1>$1</h1>')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/^- (.*$)/gim,'• $1')
+    .replace(/\n/g,'<br>');
+  return html;
+}
+
+// ================= PAGES =================
+
+function renderHome(){
+  document.getElementById("main").innerHTML = `
+    ${head("Today", "Good to see you", "A quick jump to whatever you need to get done before the bell.")}
+    <div class="card" style="display:flex; gap:14px; flex-wrap:wrap;">
+      ${PAGES.filter(p=>p.id!=='home').map(p=>`
+        <button class="ghost" data-go="${p.id}" style="flex:1; min-width:170px; text-align:left; padding:16px; display:flex; flex-direction:column; gap:8px;">
+          <span style="color:var(--red)">${p.icon}</span>
+          <strong style="font-size:0.9rem;">${p.label}</strong>
+        </button>
+      `).join("")}
+    </div>
+    <div class="card">
+      <h2>How this desk works</h2>
+      <p class="sub" style="margin-bottom:0;">Quizzes, notes, slide outlines, and exam feedback are generated live by Claude when you click "Generate." Behaviour ratings and assignments are saved automatically to your own private storage, so they're still here next time you open Inkwell.</p>
+    </div>
+  `;
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{
+    currentPage = b.dataset.go; renderNav(); renderPage();
+  }));
+}
+
+function renderQuiz(){
+  document.getElementById("main").innerHTML = `
+    ${head("AI agent", "Create a quiz", "Describe the topic and Claude will draft questions, an answer key, and marking notes.")}
+    <div class="card">
+      <label>Subject / topic</label>
+      <input type="text" id="q-topic" placeholder="e.g. Photosynthesis, Fractions, World War I causes">
+      <div class="row">
+        <div>
+          <label>Grade level</label>
+          <input type="text" id="q-grade" placeholder="e.g. Grade 6">
+        </div>
+        <div>
+          <label>Number of questions</label>
+          <input type="number" id="q-count" value="8" min="1" max="30">
+        </div>
+        <div>
+          <label>Question type</label>
+          <select id="q-type">
+            <option>Mixed (MCQ + short answer)</option>
+            <option>Multiple choice only</option>
+            <option>Short answer only</option>
+            <option>True / False</option>
+          </select>
+        </div>
+      </div>
+      <label>Anything specific to include (optional)</label>
+      <textarea id="q-extra" placeholder="e.g. focus on chapters 3-4, include one word problem..."></textarea>
+      <button class="primary" id="q-go">Generate quiz</button>
+      <div id="q-status"></div>
+      <div id="q-output"></div>
+    </div>
+  `;
+  document.getElementById("q-go").addEventListener("click", async () => {
+    const topic = document.getElementById("q-topic").value.trim();
+    if(!topic){ alert("Add a topic first."); return; }
+    const grade = document.getElementById("q-grade").value.trim() || "general";
+    const count = document.getElementById("q-count").value || 8;
+    const type = document.getElementById("q-type").value;
+    const extra = document.getElementById("q-extra").value.trim();
+    const btn = document.getElementById("q-go");
+    const status = document.getElementById("q-status");
+    const out = document.getElementById("q-output");
+    btn.disabled = true; out.innerHTML = ""; status.innerHTML = spinnerHTML("Drafting questions...");
+    try{
+      const wantsChoices = type !== "Short answer only";
+      const prompt = `Create a quiz for ${grade} students on the topic: "${topic}".
+Number of questions: ${count}.
+Question style: ${type}.
+${extra ? "Additional instructions: " + extra : ""}
+
+Respond with ONLY valid JSON, no markdown fences, no preamble. Use this exact shape:
+{
+  "questions": [
+    {
+      "question": "question text",
+      "type": "mcq" or "short",
+      "options": ["option A", "option B", "option C", "option D"],
+      "correctIndex": 0,
+      "correctAnswer": "expected short answer text",
+      "explanation": "one short sentence explaining the answer"
+    }
+  ]
+}
+Only include "options"/"correctIndex" for "mcq" type, and only include "correctAnswer" for "short" type.
+${wantsChoices ? 'Prefer "mcq" type with 4 options each where the style allows it.' : ''} For True/False style, use "mcq" with exactly two options "True" and "False".`;
+      const result = await askClaude(prompt, "You are an experienced teacher writing a classroom-ready quiz. You always respond with strictly valid JSON and nothing else.");
+      const cleaned = result.replace(/```json|```/g, "").trim();
+      const data = JSON.parse(cleaned);
+      renderInteractiveQuiz(out, data.questions, topic);
+    }catch(e){ out.innerHTML = `<div class="output">Something went wrong generating the quiz: ${e.message}</div>`; }
+    status.innerHTML = ""; btn.disabled = false;
+  });
+}
+
+function renderInteractiveQuiz(container, questions, topic){
+  const answers = {};
+  container.innerHTML = `
+    <div class="output" style="white-space:normal;">
+      <h2 style="margin-top:0;">${topic} — quiz</h2>
+      <div id="quiz-questions"></div>
+      <button class="primary" id="quiz-submit">Check answers</button>
+      <div id="quiz-score"></div>
+    </div>
+  `;
+  const qWrap = document.getElementById("quiz-questions");
+  qWrap.innerHTML = questions.map((q, i) => `
+    <div class="quiz-q" data-idx="${i}" style="margin-bottom:20px; padding-bottom:18px; border-bottom:1px solid #ECE6D6;">
+      <p style="font-weight:600; margin-bottom:10px;">${i+1}. ${q.question}</p>
+      ${ (q.type === "mcq" && q.options && q.options.length) ?
+        q.options.map((opt, oi) => `
+          <label class="quiz-option" data-q="${i}" data-opt="${oi}" style="display:flex; align-items:center; gap:9px; padding:9px 12px; border:1.5px solid #E1DCCB; border-radius:8px; margin-bottom:7px; cursor:pointer; font-size:0.88rem; transition:border-color .15s, background .15s;">
+            <input type="radio" name="q${i}" value="${oi}" style="accent-color:var(--red);">
+            <span>${opt}</span>
+          </label>
+        `).join("")
+        :
+        `<input type="text" class="quiz-short" data-q="${i}" placeholder="Type your answer..." style="max-width:420px;">`
+      }
+      <div class="quiz-feedback" data-q="${i}" style="display:none; margin-top:8px; font-size:0.85rem; padding:9px 12px; border-radius:8px;"></div>
+    </div>
+  `).join("");
+
+  qWrap.querySelectorAll(".quiz-option").forEach(label => {
+    label.addEventListener("click", () => {
+      const qi = label.dataset.q;
+      qWrap.querySelectorAll(`.quiz-option[data-q="${qi}"]`).forEach(l => {
+        l.style.borderColor = "#E1DCCB"; l.style.background = "transparent";
+      });
+      label.style.borderColor = "var(--red)"; label.style.background = "#FBEFEC";
+      answers[qi] = parseInt(label.dataset.opt);
+    });
+  });
+  qWrap.querySelectorAll(".quiz-short").forEach(inp => {
+    inp.addEventListener("input", () => { answers[inp.dataset.q] = inp.value; });
+  });
+
+  document.getElementById("quiz-submit").addEventListener("click", () => {
+    let correct = 0;
+    questions.forEach((q, i) => {
+      const fb = qWrap.querySelector(`.quiz-feedback[data-q="${i}"]`);
+      fb.style.display = "block";
+      if(q.type === "mcq" && q.options && q.options.length){
+        const given = answers[i];
+        const isRight = given === q.correctIndex;
+        if(isRight) correct++;
+        qWrap.querySelectorAll(`.quiz-option[data-q="${i}"]`).forEach(l => {
+          const oi = parseInt(l.dataset.opt);
+          if(oi === q.correctIndex){ l.style.borderColor = "var(--sage)"; l.style.background = "#EEF3EE"; }
+          else if(oi === given && !isRight){ l.style.borderColor = "var(--red)"; l.style.background = "#FBEFEC"; }
+        });
+        fb.style.background = isRight ? "#EEF3EE" : "#FBEFEC";
+        fb.style.color = isRight ? "var(--sage)" : "var(--red-deep)";
+        fb.textContent = (isRight ? "Correct. " : `Not quite — correct answer: ${q.options[q.correctIndex]}. `) + (q.explanation || "");
+      } else {
+        const given = (answers[i] || "").trim().toLowerCase();
+        const expected = (q.correctAnswer || "").trim().toLowerCase();
+        const isRight = given && expected && (given === expected || given.includes(expected) || expected.includes(given));
+        if(isRight) correct++;
+        fb.style.background = isRight ? "#EEF3EE" : "#FBEFEC";
+        fb.style.color = isRight ? "var(--sage)" : "var(--red-deep)";
+        fb.textContent = (isRight ? "Correct. " : `Suggested answer: ${q.correctAnswer}. `) + (q.explanation || "");
+      }
+    });
+    document.getElementById("quiz-score").innerHTML = `<p style="margin-top:14px; font-weight:700; font-family:'Fraunces',serif; font-size:1.1rem;">Score: ${correct} / ${questions.length}</p>`;
+  });
+}
+
+function renderNotes(){
+  document.getElementById("main").innerHTML = `
+    ${head("AI agent", "Create notes", "Turn a topic into clean, structured study notes your class can take home.")}
+    <div class="card">
+      <label>Topic</label>
+      <input type="text" id="n-topic" placeholder="e.g. The water cycle, Newton's laws of motion">
+      <div class="row">
+        <div>
+          <label>Grade level</label>
+          <input type="text" id="n-grade" placeholder="e.g. Grade 9">
+        </div>
+        <div>
+          <label>Curriculum / board</label>
+          <select id="n-board">
+            <option value="">No specific board</option>
+            <option>CBSE</option>
+            <option>ICSE</option>
+            <option>State Board (India)</option>
+            <option>IB (International Baccalaureate)</option>
+            <option>Cambridge IGCSE</option>
+            <option>A-Levels</option>
+            <option>Common Core (US)</option>
+            <option>National Curriculum (UK)</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label>Style</label>
+          <select id="n-style">
+            <option>Structured headings + bullet points</option>
+            <option>Cornell-style notes (cues + summary)</option>
+            <option>Simple summary paragraph</option>
+            <option>Definitions & key terms list</option>
+          </select>
+        </div>
+      </div>
+      <div id="n-board-other" style="display:none;">
+        <label>Name the board / curriculum</label>
+        <input type="text" id="n-board-custom" placeholder="e.g. CISCE, NCERT, Victorian Curriculum...">
+      </div>
+      <button class="primary" id="n-go">Generate notes</button>
+      <div id="n-status"></div>
+      <div class="output" id="n-output"></div>
+    </div>
+  `;
+  document.getElementById("n-board").addEventListener("change", (e) => {
+    document.getElementById("n-board-other").style.display = e.target.value === "Other" ? "block" : "none";
+  });
+  document.getElementById("n-go").addEventListener("click", async () => {
+    const topic = document.getElementById("n-topic").value.trim();
+    if(!topic){ alert("Add a topic first."); return; }
+    const grade = document.getElementById("n-grade").value.trim() || "general";
+    const style = document.getElementById("n-style").value;
+    const boardSel = document.getElementById("n-board").value;
+    const board = boardSel === "Other" ? document.getElementById("n-board-custom").value.trim() : boardSel;
+    const btn = document.getElementById("n-go");
+    const status = document.getElementById("n-status");
+    const out = document.getElementById("n-output");
+    btn.disabled = true; out.innerHTML=""; status.innerHTML = spinnerHTML("Writing notes...");
+    try{
+      const prompt = `Write classroom study notes on "${topic}" for ${grade} students, in this style: ${style}.${board ? ` Align the content, terminology, and depth with the ${board} curriculum specifically — use the vocabulary and emphasis that board's syllabus expects for this topic and grade level.` : ""} Use markdown headers (##) and bullet points where useful. Keep it accurate, clear, and age-appropriate.`;
+      const result = await askClaude(prompt, "You are an experienced teacher preparing study notes for your class, familiar with major school curricula and syllabi.");
+      out.innerHTML = mdToHtml(result);
+    }catch(e){ out.innerHTML = "Something went wrong generating notes: " + e.message; }
+    status.innerHTML=""; btn.disabled=false;
+  });
+}
+
+function renderPPT(){
+  document.getElementById("main").innerHTML = `
+    ${head("AI agent", "Create a slide deck", "Generate a complete PowerPoint presentation — download and open directly in PowerPoint or Google Slides.")}
+    <div class="card">
+      <label>Lesson topic</label>
+      <input type="text" id="p-topic" placeholder="e.g. Introduction to ecosystems">
+      <div class="row">
+        <div>
+          <label>Number of slides</label>
+          <input type="number" id="p-count" value="8" min="3" max="20">
+        </div>
+        <div>
+          <label>Grade / Audience</label>
+          <input type="text" id="p-grade" placeholder="e.g. Grade 5">
+        </div>
+        <div>
+          <label>Tone</label>
+          <select id="p-tone">
+            <option value="engaging and educational">Engaging &amp; educational</option>
+            <option value="formal and academic">Formal &amp; academic</option>
+            <option value="fun and interactive">Fun &amp; interactive</option>
+            <option value="concise and professional">Concise &amp; professional</option>
+          </select>
+        </div>
+      </div>
+      <label>Extra instructions (optional)</label>
+      <textarea id="p-extra" placeholder="e.g. include a discussion activity on slide 4, end with a summary quiz slide..." style="min-height:60px;"></textarea>
+      <button class="primary" id="p-go">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Generate &amp; Download .pptx
+      </button>
+      <div id="p-status"></div>
+      <div id="p-output"></div>
+    </div>
+  `;
+
+  document.getElementById("p-go").addEventListener("click", async () => {
+    const topic = document.getElementById("p-topic").value.trim();
+    if(!topic){ alert("Add a topic first."); return; }
+    const count = parseInt(document.getElementById("p-count").value) || 8;
+    const grade = document.getElementById("p-grade").value.trim() || "general audience";
+    const tone = document.getElementById("p-tone").value;
+    const extra = document.getElementById("p-extra").value.trim();
+    const btn = document.getElementById("p-go");
+    const status = document.getElementById("p-status");
+    const out = document.getElementById("p-output");
+
+    btn.disabled = true; out.innerHTML = ""; status.innerHTML = spinnerHTML("Loading presentation engine…");
+
+    try {
+      // ── Step 0: Make sure PptxGenJS is available ───────────────────────────
+      await ensurePptxGenJS();
+      status.innerHTML = spinnerHTML("Generating slide content…");
+
+      // ── Step 1: Get slide content from Claude ──────────────────────────────
+      const prompt = `Create a ${count}-slide presentation on "${topic}" for ${grade}. Tone: ${tone}.${extra ? " Additional instructions: " + extra : ""}
+
+Respond ONLY with valid JSON — no markdown fences, no preamble, no trailing text. Use exactly this shape:
+{
+  "title": "Deck title",
+  "subtitle": "A one-line subtitle for the cover slide",
+  "slides": [
+    {
+      "number": 1,
+      "title": "Slide title",
+      "bullets": ["Point one", "Point two", "Point three"],
+      "speakerNote": "What the teacher says out loud for this slide."
+    }
+  ]
+}
+
+Rules:
+- Every slide must have number, title, bullets (3-5 plain strings), speakerNote (one sentence).
+- No nested objects inside bullets — plain strings only.
+- Slide 1 is the title/cover slide (bullets can be 1-2 overview points).
+- Last slide is a summary or call-to-action.
+- Return exactly ${count} slides.`;
+
+      const raw = await askClaude(prompt, "You are an expert teacher creating a classroom presentation. Respond with strictly valid JSON only — no markdown, no prose, no code fences.");
+      const cleaned = raw.replace(/```json|```/gi, "").trim();
+
+      let data;
+      try { data = JSON.parse(cleaned); }
+      catch(e) {
+        const m = cleaned.match(/\{[\s\S]*\}/);
+        if(m) data = JSON.parse(m[0]);
+        else throw new Error("Could not parse AI response as JSON. Please try again.");
+      }
+      if(!data.slides || !Array.isArray(data.slides) || data.slides.length === 0)
+        throw new Error("No slides returned. Please try again.");
+
+      // ── Step 2: Preview slides in UI ───────────────────────────────────────
+      status.innerHTML = spinnerHTML("Building PowerPoint file…");
+
+      out.innerHTML = `
+        <div style="margin-top:20px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+            <h2 style="font-family:'Fraunces',serif; font-size:1.15rem; margin:0;">${escHtml(data.title || topic)}</h2>
+            <span class="pill">${data.slides.length} slides</span>
+          </div>
+          <div id="p-slides" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>`;
+
+      const slidesWrap = document.getElementById("p-slides");
+      data.slides.forEach((slide, i) => {
+        const bullets = Array.isArray(slide.bullets) ? slide.bullets : [];
+        const card = document.createElement("div");
+        card.style.cssText = "background:#FFFDF7; border:1px solid #ECE6D6; border-radius:12px; overflow:hidden;";
+        card.innerHTML = `
+          <div style="display:flex; align-items:center; gap:12px; padding:12px 18px; background:#F5F0E4; border-bottom:1px solid #ECE6D6; cursor:pointer;" class="slide-header">
+            <span style="font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:var(--red-deep); font-weight:700; background:#F6E1DA; padding:2px 8px; border-radius:20px; flex-shrink:0;">Slide ${slide.number || i+1}</span>
+            <strong style="font-size:0.92rem; flex:1;">${escHtml(slide.title || "")}</strong>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13" style="flex-shrink:0; transition:transform .2s;"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="slide-body" style="padding:12px 18px; display:none;">
+            <ul style="margin:0 0 10px; padding-left:18px; line-height:1.7;">${bullets.map(b=>`<li style="font-size:0.88rem;">${escHtml(b)}</li>`).join("")}</ul>
+            ${slide.speakerNote ? `<div style="background:#F0EDE4; border-left:3px solid var(--mustard); padding:8px 11px; border-radius:0 7px 7px 0; font-size:0.8rem; color:var(--ink-soft);"><strong style="color:var(--ink); font-size:0.74rem; text-transform:uppercase; letter-spacing:0.05em;">Speaker note</strong><br>${escHtml(slide.speakerNote)}</div>` : ""}
+          </div>`;
+        card.querySelector(".slide-header").addEventListener("click", () => {
+          const body = card.querySelector(".slide-body");
+          const open = body.style.display !== "none";
+          body.style.display = open ? "none" : "block";
+          card.querySelector(".chevron").style.transform = open ? "" : "rotate(180deg)";
+        });
+        slidesWrap.appendChild(card);
+      });
+
+      // ── Step 3: Build .pptx with PptxGenJS ────────────────────────────────
+      // Colour palette: deep navy + warm white, mustard accent
+      const C_BG_DARK   = "1F2A3C";  // sidebar ink colour — dark slides
+      const C_BG_LIGHT  = "FFFEF9";  // warm white — content slides
+      const C_MUSTARD   = "D6A23D";  // accent
+      const C_RED       = "C2452E";  // Inkwell red — used sparingly
+      const C_TITLE_LT  = "1F2A3C";  // title text on light bg
+      const C_BODY_LT   = "54607A";  // body text on light bg
+      const C_TITLE_DK  = "FAF6EC";  // title text on dark bg
+      const C_BODY_DK   = "C9D2E0";  // body text on dark bg
+      const FONT_TITLE   = "Cambria";
+      const FONT_BODY    = "Calibri";
+
+      const pres = new PptxGenJS();
+      pres.layout = "LAYOUT_16x9";
+      pres.title  = data.title || topic;
+      pres.author = "Inkwell — Teacher's Desk";
+
+      data.slides.forEach((slide, i) => {
+        const isFirst = i === 0;
+        const isLast  = i === data.slides.length - 1;
+        const isDark  = isFirst || isLast;
+        const bullets = Array.isArray(slide.bullets) ? slide.bullets : [];
+        const s = pres.addSlide();
+
+        // ── Background ──
+        s.background = { color: isDark ? C_BG_DARK : C_BG_LIGHT };
+
+        // ── Slide number chip (content slides only) ──
+        if(!isDark){
+          s.addShape(pres.ShapeType.roundRect, {
+            x: 0.38, y: 0.22, w: 0.7, h: 0.28,
+            fill: { color: "F6E1DA" },
+            line: { color: "F6E1DA" },
+            rectRadius: 0.06
+          });
+          s.addText(`Slide ${slide.number || i+1}`, {
+            x: 0.38, y: 0.22, w: 0.7, h: 0.28,
+            fontSize: 7, bold: true, color: C_RED,
+            fontFace: FONT_BODY, align: "center", valign: "middle", margin: 0
+          });
+        }
+
+        // ── Mustard accent bar at bottom ──
+        s.addShape(pres.ShapeType.rect, {
+          x: 0, y: 5.425, w: 10, h: 0.2,
+          fill: { color: C_MUSTARD },
+          line: { color: C_MUSTARD }
+        });
+
+        if(isFirst){
+          // ── COVER SLIDE ──
+          // Big title centred
+          s.addText(slide.title || data.title || topic, {
+            x: 0.7, y: 1.1, w: 8.6, h: 1.9,
+            fontSize: 40, bold: true, color: C_TITLE_DK,
+            fontFace: FONT_TITLE, align: "center", valign: "middle"
+          });
+          // Subtitle / first bullet as tagline
+          const sub = (data.subtitle || (bullets[0] || "")).slice(0, 120);
+          if(sub){
+            s.addText(sub, {
+              x: 1.2, y: 3.1, w: 7.6, h: 0.7,
+              fontSize: 16, color: C_BODY_DK, italic: true,
+              fontFace: FONT_BODY, align: "center", valign: "middle"
+            });
+          }
+          // Grade/audience tag
+          s.addText(grade, {
+            x: 1.2, y: 3.95, w: 7.6, h: 0.45,
+            fontSize: 11, color: C_MUSTARD,
+            fontFace: FONT_BODY, align: "center", valign: "middle",
+            charSpacing: 3
+          });
+
+        } else if(isLast){
+          // ── CLOSING SLIDE ──
+          s.addText(slide.title, {
+            x: 0.7, y: 1.5, w: 8.6, h: 1.4,
+            fontSize: 34, bold: true, color: C_TITLE_DK,
+            fontFace: FONT_TITLE, align: "center", valign: "middle"
+          });
+          if(bullets.length){
+            const bulletArr = bullets.map((b, bi) => ({
+              text: b,
+              options: { bullet: true, breakLine: bi < bullets.length - 1, color: C_BODY_DK, fontSize: 15 }
+            }));
+            s.addText(bulletArr, {
+              x: 1.5, y: 3.1, w: 7, h: 2,
+              fontFace: FONT_BODY, align: "center", valign: "top"
+            });
+          }
+
+        } else {
+          // ── CONTENT SLIDE ──
+          // Title band background
+          s.addShape(pres.ShapeType.rect, {
+            x: 0, y: 0, w: 10, h: 1.18,
+            fill: { color: "F5F0E4" },
+            line: { color: "ECE6D6", width: 0.5 }
+          });
+          // Title
+          s.addText(slide.title, {
+            x: 0.5, y: 0.1, w: 9, h: 0.98,
+            fontSize: 24, bold: true, color: C_TITLE_LT,
+            fontFace: FONT_TITLE, align: "left", valign: "middle", margin: 0
+          });
+
+          // Bullet content area
+          if(bullets.length){
+            const bulletArr = bullets.map((b, bi) => ({
+              text: b,
+              options: {
+                bullet: true,
+                breakLine: bi < bullets.length - 1,
+                color: C_BODY_LT,
+                fontSize: 16,
+                paraSpaceAfter: 8
+              }
+            }));
+            s.addText(bulletArr, {
+              x: 0.55, y: 1.35, w: 8.9, h: 3.8,
+              fontFace: FONT_BODY, valign: "top"
+            });
+          }
+        }
+
+        // ── Speaker notes ──
+        if(slide.speakerNote){
+          s.addNotes(slide.speakerNote);
+        }
+      });
+
+      // ── Save / download ──
+      const safeTitle = (data.title || topic).replace(/[^a-z0-9\s-]/gi, "").trim().replace(/\s+/g, "_") || "slide_deck";
+      const fileName = safeTitle + ".pptx";
+
+      // Use write() → base64, then synthesise a click on a data-URI anchor.
+      // pres.writeFile() triggers a browser-native download which is blocked
+      // inside sandboxed iframe environments (e.g. Claude artifacts).
+      const base64 = await pres.write({ outputType: "base64" });
+      const byteChars = atob(base64);
+      const byteNums = new Uint8Array(byteChars.length);
+      for (let b = 0; b < byteChars.length; b++) byteNums[b] = byteChars.charCodeAt(b);
+      const blob = new Blob([byteNums], { type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+
+      // Update status to show download link confirmation
+      status.innerHTML = "";
+      const dlNote = document.createElement("p");
+      dlNote.className = "hint";
+      dlNote.style.marginTop = "14px";
+      dlNote.innerHTML = `<strong style="color:var(--sage);">&#10003; Download started</strong> — open <em>${fileName}</em> in PowerPoint or upload to Google Slides. Speaker notes are embedded in the file.`
+        + ` <a href="${url}" download="${fileName}" style="color:var(--red-deep); font-weight:600; margin-left:6px;">Click here if it didn't download</a>`;
+      out.prepend(dlNote);
+
+    } catch(e) {
+      out.innerHTML = `<div class="output" style="color:var(--red-deep);">&#9888; ${e.message || "Something went wrong. Please try again."}</div>`;
+      status.innerHTML = "";
+    }
+    btn.disabled = false;
+  });
+}
+
+function escHtml(str){
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function fileUploadBlock(id, label){
+  return `
+    <label>${label}</label>
+    <div class="file-upload" id="${id}-drop">
+      <input type="file" id="${id}-input" accept="image/*,application/pdf" multiple>
+      <div id="${id}-empty">Click to upload a photo or scan (or PDF) — you can select multiple pages</div>
+      <div id="${id}-list" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;"></div>
+    </div>
+  `;
+}
+
+function wireFileUpload(id, store){
+  const drop = document.getElementById(id + "-drop");
+  const input = document.getElementById(id + "-input");
+  drop.addEventListener("click", () => input.click());
+  input.addEventListener("change", async () => {
+    const files = Array.from(input.files);
+    for(const f of files){
+      const base64 = await fileToBase64(f);
+      store.push({base64, mediaType: f.type || "image/jpeg", name: f.name});
+    }
+    renderFileList(id, store);
+  });
+}
+
+function renderFileList(id, store){
+  const list = document.getElementById(id + "-list");
+  const empty = document.getElementById(id + "-empty");
+  empty.style.display = store.length ? "none" : "block";
+  list.innerHTML = store.map((f, i) => `
+    <span class="tag" style="display:flex; align-items:center; gap:6px;" data-i="${i}">
+      ${f.name.length > 20 ? f.name.slice(0,18) + "…" : f.name}
+      <span class="remove-file" data-i="${i}" style="cursor:pointer; color:var(--red-deep); font-weight:700;">✕</span>
+    </span>
+  `).join("");
+  list.querySelectorAll(".remove-file").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      store.splice(parseInt(btn.dataset.i), 1);
+      renderFileList(id, store);
+    });
+  });
+}
+
+function renderGrade(){
+  const schemeFiles = [];
+  const answerFiles = [];
+  document.getElementById("main").innerHTML = `
+    ${head("AI agent", "Correct exam papers", "Scan or photograph the marking scheme and the student's answer paper, and Claude will mark each question against the scheme.")}
+    <div class="card">
+      <div class="row">
+        <div>${fileUploadBlock("g-scheme", "Marking scheme (scan / photo / PDF)")}</div>
+        <div>${fileUploadBlock("g-paper", "Student's answer paper (scan / photo / PDF)")}</div>
+      </div>
+      <label>Student name (optional)</label>
+      <input type="text" id="g-name" placeholder="e.g. Liam Fischer">
+      <p class="hint">Prefer typing instead? <a href="#" id="g-switch-text" style="color:var(--red-deep); font-weight:600;">Paste text instead of uploading</a></p>
+      <div id="g-text-fallback" style="display:none;">
+        <label>Question + correct answer / marking scheme</label>
+        <textarea id="g-key" placeholder="e.g. Q1: What is the capital of France? (1 mark — Paris)"></textarea>
+        <label>Student's answers</label>
+        <textarea id="g-answers" placeholder="Paste the student's written answers here..."></textarea>
+      </div>
+      <button class="primary" id="g-go">Grade this paper</button>
+      <div id="g-status"></div>
+      <div class="output" id="g-output"></div>
+    </div>
+  `;
+
+  wireFileUpload("g-scheme", schemeFiles);
+  wireFileUpload("g-paper", answerFiles);
+
+  document.getElementById("g-switch-text").addEventListener("click", (e) => {
+    e.preventDefault();
+    const fb = document.getElementById("g-text-fallback");
+    fb.style.display = fb.style.display === "none" ? "block" : "none";
+  });
+
+  document.getElementById("g-go").addEventListener("click", async () => {
+    const name = document.getElementById("g-name").value.trim();
+    const keyText = document.getElementById("g-key").value.trim();
+    const answersText = document.getElementById("g-answers").value.trim();
+    const usingFiles = schemeFiles.length > 0 || answerFiles.length > 0;
+    const usingText = keyText && answersText;
+
+    if(!usingFiles && !usingText){
+      alert("Upload scans of the marking scheme and answer paper, or paste the text instead.");
+      return;
+    }
+    if(usingFiles && (schemeFiles.length === 0 || answerFiles.length === 0)){
+      alert("Please add both the marking scheme and the answer paper.");
+      return;
+    }
+
+    const btn = document.getElementById("g-go");
+    const status = document.getElementById("g-status");
+    const out = document.getElementById("g-output");
+    btn.disabled = true; out.innerHTML = ""; status.innerHTML = spinnerHTML(usingFiles ? "Reading the scans and marking..." : "Marking the paper...");
+
+    const instructions = `You are looking at scanned/photographed pages. The marking scheme pages come first, then the student's answer paper pages.
+${name ? "Student name: " + name : ""}
+Read the marking scheme carefully, then read the student's handwritten or typed answers from the answer paper images, matching each answer to its question number.
+For each question: state the question number, marks awarded out of marks possible, and one short sentence of feedback referencing what the student actually wrote. If handwriting is unclear on a point, say so rather than guessing. End with a total score out of the total possible marks, and one encouraging overall comment for the student.
+Use markdown with "## Q1" style headers for each question, and a final "## Total" section.`;
+
+    try{
+      let result;
+      if(usingFiles){
+        const allFiles = [...schemeFiles, ...answerFiles];
+        result = await askClaudeWithFiles(instructions, allFiles, "You are a fair, meticulous teacher grading exam papers from scanned images.");
+      } else {
+        const prompt = `Marking scheme / questions with correct answers:
+${keyText}
+
+${name ? name + "'s" : "Student's"} submitted answers:
+${answersText}
+
+Grade each answer against the scheme. For each question give: marks awarded out of possible marks, and one short sentence of feedback. End with a total score and one encouraging overall comment for the student. Use markdown with "## Q1" style headers.`;
+        result = await askClaude(prompt, "You are a fair, encouraging teacher grading exam papers carefully and consistently.");
+      }
+      out.innerHTML = mdToHtml(result);
+    }catch(e){ out.innerHTML = "Something went wrong grading the paper: " + e.message; }
+    status.innerHTML = ""; btn.disabled = false;
+  });
+}
+
+// ---------- Behaviour ratings ----------
+async function renderBehaviour(){
+  const main = document.getElementById("main");
+  main.innerHTML = head("Parent connect", "Daily behaviour ratings", "Rate each student out of 5 and leave a short note. Parents see this update for their child.") + `<div class="card"><div class="empty">Loading roster...</div></div>`;
+
+  const today = new Date().toISOString().slice(0,10);
+  const students = await loadKey("roster:students", DEFAULT_STUDENTS);
+  const ratingsToday = await loadKey("ratings:" + today, {});
+
+  main.innerHTML = `
+    ${head("Parent connect", "Daily behaviour ratings", "Rate each student out of 5 and leave a short note. Parents see this update for their child.")}
+    <div class="card">
+      <h2 style="margin-bottom:4px;">${new Date().toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'})}</h2>
+      <p class="sub" style="margin-bottom:18px;">Tap stars to rate, add an optional note, then save — it's sent to that student's parent log.</p>
+      <div class="roster" id="roster"></div>
+      <div class="row" style="margin-top:18px;">
+        <input type="text" id="new-student" placeholder="Add a student to the roster..." style="flex:2;">
+        <button class="ghost" id="add-student" style="flex:0 0 auto;">Add student</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Parent-visible history</h2>
+      <div id="history"></div>
+    </div>
+  `;
+
+  function starsHTML(name, value){
+    let h = '<div class="rating-stars" data-student="'+name+'">';
+    for(let i=1;i<=5;i++){
+      h += `<span class="star ${i<=value?'filled':''}" data-val="${i}">★</span>`;
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function drawRoster(){
+    const rosterEl = document.getElementById("roster");
+    rosterEl.innerHTML = students.map(name => {
+      const entry = ratingsToday[name] || {rating:0, note:""};
+      return `
+      <div class="student-row" data-name="${name}">
+        <span class="student-name">${name}</span>
+        ${starsHTML(name, entry.rating)}
+        <div class="note-input"><input type="text" placeholder="Note for parents (optional)" value="${entry.note.replace(/"/g,'&quot;')}"></div>
+        <button class="savebtn">Save</button>
+        <span class="saved-tick">Saved ✓</span>
+        <button class="delbtn" title="Remove student">✕</button>
+      </div>`;
+    }).join("") || `<div class="empty">No students yet — add one below.</div>`;
+
+    rosterEl.querySelectorAll(".student-row").forEach(row => {
+      const name = row.dataset.name;
+      let currentRating = (ratingsToday[name] || {}).rating || 0;
+      row.querySelectorAll(".star").forEach(star => {
+        star.addEventListener("click", () => {
+          currentRating = parseInt(star.dataset.val);
+          row.querySelectorAll(".star").forEach(s => s.classList.toggle("filled", parseInt(s.dataset.val) <= currentRating));
+        });
+      });
+      row.querySelector(".savebtn").addEventListener("click", async () => {
+        const note = row.querySelector(".note-input input").value.trim();
+        ratingsToday[name] = {rating: currentRating, note, time: new Date().toISOString()};
+        await saveKey("ratings:" + today, ratingsToday);
+        const tick = row.querySelector(".saved-tick");
+        tick.classList.add("show");
+        setTimeout(()=>tick.classList.remove("show"), 1600);
+        drawHistory();
+      });
+      row.querySelector(".delbtn").addEventListener("click", async () => {
+        const idx = students.indexOf(name);
+        if(idx>-1) students.splice(idx,1);
+        await saveKey("roster:students", students);
+        drawRoster();
+      });
+    });
+  }
+
+  function drawHistory(){
+    const histEl = document.getElementById("history");
+    const entries = Object.entries(ratingsToday).filter(([,v])=>v.rating>0);
+    if(entries.length===0){ histEl.innerHTML = `<div class="empty">No ratings saved yet today.</div>`; return; }
+    histEl.innerHTML = entries.map(([name, v]) => `
+      <div class="log-item">
+        <div>
+          <strong>${name}</strong> — ${"★".repeat(v.rating)}${"☆".repeat(5-v.rating)}
+          ${v.note ? `<div class="meta">"${v.note}"</div>` : ""}
+        </div>
+        <span class="pill">Sent to parent</span>
+      </div>
+    `).join("");
+  }
+
+  drawRoster();
+  drawHistory();
+
+  document.getElementById("add-student").addEventListener("click", async () => {
+    const input = document.getElementById("new-student");
+    const name = input.value.trim();
+    if(!name) return;
+    students.push(name);
+    await saveKey("roster:students", students);
+    input.value = "";
+    drawRoster();
+  });
+}
+
+// ---------- Assignments ----------
+async function renderAssignments(){
+  const main = document.getElementById("main");
+  main.innerHTML = head("Coursework", "Give assignments", "Post an assignment for your class — choose how students will complete it.") + `<div class="card"><div class="empty">Loading...</div></div>`;
+  const assignments = await loadKey("assignments:list", []);
+  let mcqDraft = []; // questions being built for a new MCQ assignment
+
+  main.innerHTML = `
+    ${head("Coursework", "Give assignments", "Post an assignment for your class — choose how students will complete it.")}
+    <div class="card">
+      <label>Title</label>
+      <input type="text" id="a-title" placeholder="e.g. Chapter 4 worksheet">
+      <label>Instructions</label>
+      <textarea id="a-desc" placeholder="What should students do?"></textarea>
+      <div class="row">
+        <div>
+          <label>Subject</label>
+          <input type="text" id="a-subject" placeholder="e.g. Mathematics">
+        </div>
+        <div>
+          <label>Due date</label>
+          <input type="text" id="a-due" placeholder="e.g. 2026-07-05" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'">
+        </div>
+      </div>
+      <label>How will students complete this?</label>
+      <select id="a-type">
+        <option value="worksheet">Worksheet — student uploads a scanned/photographed copy</option>
+        <option value="mcq">Multiple choice — student selects answers on screen</option>
+      </select>
+
+      <div id="a-worksheet-block">
+        <label>Attach the worksheet (optional — what students need to print or copy)</label>
+        ${fileUploadBlock("a-worksheet", "")}
+      </div>
+
+      <div id="a-mcq-block" style="display:none;">
+        <label>Build the multiple-choice questions</label>
+        <div id="a-mcq-list"></div>
+        <button class="ghost" id="a-mcq-add" type="button">+ Add question</button>
+      </div>
+
+      <button class="primary" id="a-go">Post assignment</button>
+    </div>
+    <div class="card">
+      <h2>Posted assignments</h2>
+      <div id="a-list"></div>
+    </div>
+  `;
+
+  const worksheetFiles = [];
+  wireFileUpload("a-worksheet", worksheetFiles);
+
+  document.getElementById("a-type").addEventListener("change", (e) => {
+    const isMcq = e.target.value === "mcq";
+    document.getElementById("a-worksheet-block").style.display = isMcq ? "none" : "block";
+    document.getElementById("a-mcq-block").style.display = isMcq ? "block" : "none";
+  });
+
+  function drawMcqDraft(){
+    const list = document.getElementById("a-mcq-list");
+    if(mcqDraft.length === 0){ list.innerHTML = `<div class="empty">No questions yet — add one below.</div>`; return; }
+    list.innerHTML = mcqDraft.map((q, qi) => `
+      <div class="card" style="padding:16px; margin-bottom:10px; background:#FFFDF7;">
+        <div class="row">
+          <div style="flex:3;">
+            <input type="text" class="mcq-q-text" data-qi="${qi}" placeholder="Question ${qi+1}" value="${(q.question||"").replace(/"/g,'&quot;')}">
+          </div>
+          <button class="delbtn mcq-del-q" data-qi="${qi}" title="Remove question">✕</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px; margin-top:10px;">
+          ${q.options.map((opt, oi) => `
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input type="radio" name="correct-${qi}" class="mcq-correct" data-qi="${qi}" data-oi="${oi}" ${q.correctIndex===oi?'checked':''}>
+              <input type="text" class="mcq-opt-text" data-qi="${qi}" data-oi="${oi}" placeholder="Option ${oi+1}" value="${(opt||"").replace(/"/g,'&quot;')}" style="flex:1;">
+            </div>
+          `).join("")}
+        </div>
+        <p class="hint">Select the radio button next to the correct option.</p>
+      </div>
+    `).join("");
+
+    list.querySelectorAll(".mcq-q-text").forEach(inp => inp.addEventListener("input", () => { mcqDraft[inp.dataset.qi].question = inp.value; }));
+    list.querySelectorAll(".mcq-opt-text").forEach(inp => inp.addEventListener("input", () => { mcqDraft[inp.dataset.qi].options[inp.dataset.oi] = inp.value; }));
+    list.querySelectorAll(".mcq-correct").forEach(inp => inp.addEventListener("change", () => { mcqDraft[inp.dataset.qi].correctIndex = parseInt(inp.dataset.oi); }));
+    list.querySelectorAll(".mcq-del-q").forEach(btn => btn.addEventListener("click", () => { mcqDraft.splice(parseInt(btn.dataset.qi),1); drawMcqDraft(); }));
+  }
+  document.getElementById("a-mcq-add").addEventListener("click", () => {
+    mcqDraft.push({question:"", options:["","","",""], correctIndex:0});
+    drawMcqDraft();
+  });
+  drawMcqDraft();
+
+  function isOverdue(due){
+    if(!due) return false;
+    return new Date(due) < new Date(new Date().toDateString());
+  }
+
+  async function draw(){
+    const listEl = document.getElementById("a-list");
+    if(assignments.length===0){ listEl.innerHTML = `<div class="empty">Nothing posted yet.</div>`; return; }
+    listEl.innerHTML = "";
+    for(let revIdx=0; revIdx<assignments.length; revIdx++){
+      const idx = assignments.length - 1 - revIdx;
+      const a = assignments[idx];
+      const wrap = document.createElement("div");
+      wrap.className = "assign-item";
+      wrap.style.flexDirection = "column"; wrap.style.alignItems = "stretch";
+      wrap.innerHTML = `
+        <div style="display:flex; justify-content:space-between; gap:12px;">
+          <div>
+            <strong>${a.title}</strong>
+            ${a.subject ? `<span class="tag">${a.subject}</span>` : ""}
+            <span class="tag">${a.type === "mcq" ? "Multiple choice" : "Worksheet"}</span>
+            <div class="meta">${a.desc || ""}</div>
+            <div class="meta">${a.due ? "Due " + a.due : "No due date"}</div>
+          </div>
+          <div style="display:flex; align-items:flex-start; gap:8px;">
+            ${a.due ? `<span class="pill ${isOverdue(a.due)?'due':''}">${isOverdue(a.due)?'Overdue':'Upcoming'}</span>` : ""}
+            <button class="delbtn" data-action="delete">✕</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:10px;">
+          <button class="ghost" data-action="submit-toggle">Submit as student</button>
+          <button class="ghost" data-action="view-toggle">View submissions</button>
+        </div>
+        <div class="submit-panel" style="display:none; margin-top:12px; padding-top:12px; border-top:1px dashed #E1DCCB;"></div>
+        <div class="view-panel" style="display:none; margin-top:12px; padding-top:12px; border-top:1px dashed #E1DCCB;"></div>
+      `;
+      wrap.querySelector('[data-action="delete"]').addEventListener("click", async () => {
+        assignments.splice(idx, 1);
+        await saveKey("assignments:list", assignments);
+        draw();
+      });
+      wrap.querySelector('[data-action="submit-toggle"]').addEventListener("click", async () => {
+        const panel = wrap.querySelector(".submit-panel");
+        const open = panel.style.display !== "none";
+        panel.style.display = open ? "none" : "block";
+        if(!open) await renderSubmitPanel(panel, a);
+      });
+      wrap.querySelector('[data-action="view-toggle"]').addEventListener("click", async () => {
+        const panel = wrap.querySelector(".view-panel");
+        const open = panel.style.display !== "none";
+        panel.style.display = open ? "none" : "block";
+        if(!open) await renderViewPanel(panel, a);
+      });
+      listEl.appendChild(wrap);
+    }
+  }
+  draw();
+
+  document.getElementById("a-go").addEventListener("click", async () => {
+    const title = document.getElementById("a-title").value.trim();
+    if(!title){ alert("Give the assignment a title."); return; }
+    const desc = document.getElementById("a-desc").value.trim();
+    const subject = document.getElementById("a-subject").value.trim();
+    const due = document.getElementById("a-due").value.trim();
+    const type = document.getElementById("a-type").value;
+
+    if(type === "mcq"){
+      const valid = mcqDraft.filter(q => q.question.trim() && q.options.every(o => o.trim()));
+      if(valid.length === 0){ alert("Add at least one complete multiple-choice question with all options filled in."); return; }
+      assignments.push({id: "a" + Date.now(), title, desc, subject, due, type, questions: valid, posted: new Date().toISOString()});
+    } else {
+      assignments.push({id: "a" + Date.now(), title, desc, subject, due, type, worksheetFiles: worksheetFiles.slice(), posted: new Date().toISOString()});
+    }
+    await saveKey("assignments:list", assignments);
+    document.getElementById("a-title").value = "";
+    document.getElementById("a-desc").value = "";
+    document.getElementById("a-subject").value = "";
+    document.getElementById("a-due").value = "";
+    mcqDraft = []; drawMcqDraft();
+    worksheetFiles.length = 0; renderFileList("a-worksheet", worksheetFiles);
+    draw();
+  });
+}
+
+async function renderSubmitPanel(panel, assignment){
+  panel.innerHTML = spinnerHTML("Loading...");
+  const submissions = await loadKey("submissions:" + assignment.id, {});
+
+  if(assignment.type === "mcq"){
+    panel.innerHTML = `
+      <label>Your name</label>
+      <input type="text" class="sub-name" placeholder="Type your name to submit">
+      <div class="sub-mcq-questions" style="margin-top:14px;"></div>
+      <button class="primary sub-mcq-go">Submit answers</button>
+      <div class="sub-result"></div>
+    `;
+    const qWrap = panel.querySelector(".sub-mcq-questions");
+    const answers = {};
+    qWrap.innerHTML = assignment.questions.map((q, i) => `
+      <div style="margin-bottom:16px;">
+        <p style="font-weight:600; margin-bottom:8px;">${i+1}. ${q.question}</p>
+        ${q.options.map((opt, oi) => `
+          <label style="display:flex; align-items:center; gap:8px; padding:8px 10px; border:1.5px solid #E1DCCB; border-radius:8px; margin-bottom:6px; cursor:pointer; font-size:0.87rem;">
+            <input type="radio" name="sub-q${i}" value="${oi}">
+            <span>${opt}</span>
+          </label>
+        `).join("")}
+      </div>
+    `).join("");
+    qWrap.querySelectorAll('input[type=radio]').forEach(r => {
+      r.addEventListener("change", () => { answers[r.name.replace("sub-q","")] = parseInt(r.value); });
+    });
+    panel.querySelector(".sub-mcq-go").addEventListener("click", async () => {
+      const name = panel.querySelector(".sub-name").value.trim();
+      if(!name){ alert("Enter your name first."); return; }
+      let correct = 0;
+      assignment.questions.forEach((q, i) => { if(answers[i] === q.correctIndex) correct++; });
+      submissions[name] = {type:"mcq", answers, score: correct, total: assignment.questions.length, submittedAt: new Date().toISOString()};
+      await saveKey("submissions:" + assignment.id, submissions);
+      panel.querySelector(".sub-result").innerHTML = `
+        <div class="output" style="margin-top:14px;">
+          <strong>Submitted!</strong> You scored ${correct} / ${assignment.questions.length}.<br>
+          <span style="font-size:0.85rem; color:var(--ink-soft);">Correct answers:</span>
+          <ol style="margin-top:6px;">
+            ${assignment.questions.map(q => `<li>${q.options[q.correctIndex]}</li>`).join("")}
+          </ol>
+        </div>`;
+    });
+  } else {
+    panel.innerHTML = `
+      <label>Your name</label>
+      <input type="text" class="sub-name" placeholder="Type your name to submit">
+      ${fileUploadBlock("sub-work", "Upload your completed worksheet (photo / scan / PDF)")}
+      <button class="primary sub-work-go" style="margin-top:14px;">Submit worksheet</button>
+      <div class="sub-result"></div>
+    `;
+    const subFiles = [];
+    wireFileUpload("sub-work", subFiles);
+    panel.querySelector(".sub-work-go").addEventListener("click", async () => {
+      const name = panel.querySelector(".sub-name").value.trim();
+      if(!name){ alert("Enter your name first."); return; }
+      if(subFiles.length === 0){ alert("Upload at least one page of your worksheet."); return; }
+      submissions[name] = {type:"worksheet", files: subFiles.slice(), submittedAt: new Date().toISOString()};
+      await saveKey("submissions:" + assignment.id, submissions);
+      panel.querySelector(".sub-result").innerHTML = `<div class="output" style="margin-top:14px;"><strong>Submitted!</strong> Your teacher will mark this and you'll see feedback once it's reviewed.</div>`;
+    });
+  }
+}
+
+async function renderViewPanel(panel, assignment){
+  panel.innerHTML = spinnerHTML("Loading submissions...");
+  const submissions = await loadKey("submissions:" + assignment.id, {});
+  const names = Object.keys(submissions);
+  if(names.length === 0){ panel.innerHTML = `<div class="empty">No submissions yet.</div>`; return; }
+  panel.innerHTML = names.map(name => {
+    const s = submissions[name];
+    if(s.type === "mcq"){
+      return `<div class="log-item"><div><strong>${name}</strong><div class="meta">Scored ${s.score} / ${s.total}</div></div><span class="pill">Auto-graded</span></div>`;
+    }
+    return `<div class="log-item"><div><strong>${name}</strong><div class="meta">${s.files.length} page${s.files.length>1?'s':''} uploaded · ${new Date(s.submittedAt).toLocaleString()}</div></div><span class="pill">Needs review</span></div>`;
+  }).join("");
+}
+
+function renderPage(){
+  if(currentPage==="home") renderHome();
+  else if(currentPage==="quiz") renderQuiz();
+  else if(currentPage==="notes") renderNotes();
+  else if(currentPage==="ppt") renderPPT();
+  else if(currentPage==="grade") renderGrade();
+  else if(currentPage==="behaviour") renderBehaviour();
+  else if(currentPage==="assignments") renderAssignments();
+}
+
+// ── Auth helpers ────────────────────────────────────────────
+let currentUser = null; // { name, email, role }
+
+async function loadUsers(){ return await loadKey("auth:users", {}); }
+async function saveUsers(u){ await saveKey("auth:users", u); }
+
+function hashPass(p){
+  // simple deterministic hash — good enough for local storage demo
+  let h = 0;
+  for(let i=0;i<p.length;i++){ h = ((h<<5)-h)+p.charCodeAt(i); h|=0; }
+  return "h" + Math.abs(h).toString(16);
+}
+
+function showAuthError(msg){
+  const el = document.getElementById("auth-error");
+  el.textContent = msg; el.classList.add("show");
+}
+function clearAuthError(){ document.getElementById("auth-error").classList.remove("show"); }
+
+function renderUserBadge(){
+  const area = document.getElementById("user-badge-area");
+  if(!currentUser){ area.innerHTML=""; return; }
+  area.innerHTML = `<div class="user-badge">
+    <div class="user-name">${escHtml(currentUser.name)}</div>
+    <div class="user-meta">${escHtml(currentUser.email)}</div>
+    <button class="signout-btn" id="signout-btn">Sign out</button>
+  </div>`;
+  document.getElementById("signout-btn").addEventListener("click", () => {
+    currentUser = null; currentRole = null; currentPage = "home";
+    document.getElementById("auth-screen").style.display = "flex";
+    document.getElementById("role-gate").style.display = "none";
+    renderUserBadge();
+  });
+}
+
+// ── Tab switching ────────────────────────────────────────────
+function switchTab(tab){
+  clearAuthError();
+  document.getElementById("form-login").style.display  = tab==="login"  ? "block" : "none";
+  document.getElementById("form-signup").style.display = tab==="signup" ? "block" : "none";
+  document.getElementById("tab-login").classList.toggle("active",  tab==="login");
+  document.getElementById("tab-signup").classList.toggle("active", tab==="signup");
+}
+document.getElementById("tab-login").addEventListener("click",  () => switchTab("login"));
+document.getElementById("tab-signup").addEventListener("click", () => switchTab("signup"));
+document.getElementById("li-go-signup").addEventListener("click", e=>{ e.preventDefault(); switchTab("signup"); });
+document.getElementById("su-go-login").addEventListener("click",  e=>{ e.preventDefault(); switchTab("login"); });
+
+// ── Sign up ──────────────────────────────────────────────────
+document.getElementById("su-submit").addEventListener("click", async () => {
+  clearAuthError();
+  const name     = document.getElementById("su-name").value.trim();
+  const email    = document.getElementById("su-email").value.trim().toLowerCase();
+  const password = document.getElementById("su-password").value;
+  const confirm  = document.getElementById("su-confirm").value;
+  if(!name)                          { showAuthError("Please enter your full name."); return; }
+  if(!email || !email.includes("@")) { showAuthError("Please enter a valid email address."); return; }
+  if(password.length < 6)            { showAuthError("Password must be at least 6 characters."); return; }
+  if(password !== confirm)           { showAuthError("Passwords don't match."); return; }
+  const users = await loadUsers();
+  if(users[email])                   { showAuthError("An account with that email already exists. Log in instead."); return; }
+  users[email] = { name, email, hash: hashPass(password) };
+  await saveUsers(users);
+  currentUser = { name, email };
+  document.getElementById("auth-screen").style.display = "none";
+  renderUserBadge();
+  document.getElementById("role-gate").style.display = "flex";
+});
+
+// ── Log in ───────────────────────────────────────────────────
+document.getElementById("li-submit").addEventListener("click", async () => {
+  clearAuthError();
+  const email    = document.getElementById("li-email").value.trim().toLowerCase();
+  const password = document.getElementById("li-password").value;
+  if(!email || !password) { showAuthError("Please fill in both fields."); return; }
+  const users = await loadUsers();
+  const user  = users[email];
+  if(!user || user.hash !== hashPass(password)) { showAuthError("Email or password is incorrect."); return; }
+  currentUser = { name: user.name, email };
+  document.getElementById("auth-screen").style.display = "none";
+  renderUserBadge();
+  document.getElementById("role-gate").style.display = "flex";
+});
+
+// Allow Enter key on all auth inputs
+["li-email","li-password"].forEach(id => document.getElementById(id)
+  .addEventListener("keydown", e => { if(e.key==="Enter") document.getElementById("li-submit").click(); }));
+["su-name","su-email","su-password","su-confirm"].forEach(id => document.getElementById(id)
+  .addEventListener("keydown", e => { if(e.key==="Enter") document.getElementById("su-submit").click(); }));
+
+// ── Role gate ────────────────────────────────────────────────
+function chooseRole(role){
+  currentRole = role;
+  document.getElementById("role-gate").style.display = "none";
+  currentPage = role === "student" ? "assignments" : "home";
+  renderNav();
+  renderPage();
+}
+document.getElementById("role-teacher").addEventListener("click", () => chooseRole("teacher"));
+document.getElementById("role-student").addEventListener("click", () => chooseRole("student"));
+</script>
+</body>
+</html>
